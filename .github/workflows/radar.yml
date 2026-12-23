@@ -1,0 +1,46 @@
+name: Internet Radar
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # every 10 minutes (GitHub may run it a few minutes late)
+  workflow_dispatch:          # lets you press "Run workflow" by hand
+
+permissions:
+  contents: write             # needed to save state.json back to the repo
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Run radar
+        run: node radar.mjs
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          # Optional tuning — set these under Settings > Secrets and variables > Actions > Variables
+          MIN_SCORE: ${{ vars.MIN_SCORE }}
+          TREND_GEOS: ${{ vars.TREND_GEOS }}
+          YOUTUBE_REGIONS: ${{ vars.YOUTUBE_REGIONS }}
+          RADAR_FOCUS: ${{ vars.RADAR_FOCUS }}
+          X_INCLUDE_REPLIES: ${{ vars.X_INCLUDE_REPLIES }}
+
+      - name: Save state
+        if: always()
+        run: |
+          git config user.name "internet-radar"
+          git config user.email "internet-radar@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || (git commit -q -m "radar state" && git push -q)

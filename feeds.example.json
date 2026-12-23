@@ -1,0 +1,21 @@
+[
+  {
+    "name": "TikTok trending (via Apify)",
+    "platform": "tiktok",
+    "everyMinutes": 60,
+    "method": "POST",
+    "url": "https://api.apify.com/v2/acts/YOUR_ACTOR_ID/run-sync-get-dataset-items",
+    "headers": { "Authorization": "Bearer ${APIFY_TOKEN}" },
+    "body": { "resultsPerPage": 30 },
+    "itemsPath": "",
+    "map": {
+      "id": "id",
+      "title": "text",
+      "url": "webVideoUrl",
+      "value": "playCount",
+      "time": "createTimeISO"
+    },
+    "unit": "plays",
+    "limit": 30
+  }
+]
