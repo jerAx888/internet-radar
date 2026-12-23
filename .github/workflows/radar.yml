@@ -2,7 +2,7 @@ name: Internet Radar
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # every 10 minutes (GitHub may run it a few minutes late)
+    - cron: "*/5 * * * *"   # every 10 minutes (GitHub may run it a few minutes late)
   workflow_dispatch:          # lets you press "Run workflow" by hand
 
 permissions:
